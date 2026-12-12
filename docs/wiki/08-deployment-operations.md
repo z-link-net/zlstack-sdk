@@ -9,7 +9,7 @@ client provider 是**非特权接入模式**：业务进程链接 `libzlstack_sd
 宿主机前置（由 daemon 侧负责，部署真相源见 [zlstack/scripts](../../../zlstack/scripts/)）：
 
 1. **大页内存**已预留并挂载（典型 `vm.nr_hugepages` + `/dev/hugepages`），供 SHM 缓冲池使用；
-2. **zlstackd 以 systemd 常驻**：仓库样例单元 [zlstack/scripts/zlstack.service](../../../zlstack/scripts/zlstack.service)（经 `install_systemd.sh` 安装），非 root 用户运行 + ambient capabilities（`CAP_NET_ADMIN/CAP_BPF/CAP_IPC_LOCK` 等），`RuntimeDirectory=zlstack`；
+2. **zlstackd 以 systemd 常驻**：仓库样例单元 [zlstack/scripts/zlstack.service.example](../../../zlstack/scripts/zlstack.service.example)（经 `install_systemd.sh` 安装），非 root 用户运行 + ambient capabilities（`CAP_NET_ADMIN/CAP_BPF/CAP_IPC_LOCK` 等），`RuntimeDirectory=zlstack`；
 3. **IPC 路径对齐**：生产单元设置 `ZLSTACK_IPC_PATH=/run/zlstack/zlstack.sock`，业务进程必须设置**同名环境变量**（SDK 编译默认值是历史路径 `/var/run/zlstack.sock`，二者不一致会直接连不上）；
 4. 业务进程可读 UDS 文件与大页目录（同组或 ACL 授权）。
 

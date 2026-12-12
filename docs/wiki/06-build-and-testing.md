@@ -28,6 +28,7 @@
 | `zig build test-c` / `test-c-daemon` | 内嵌 provider 链接 smoke（[tests/c_link_smoke.c](../../tests/c_link_smoke.c)）；`test-c` 为兼容别名 | 需 `-Dzlstack-lib-dir=<dir>`，未提供时 fail-closed 报错 |
 | `zig build example-c` | 编译 `tcp_server.c` 示例（链 libzlstack） | 同上 |
 | `zig build example-echo` | 编译零拷贝 echo 示例（链 libzlstack_sdk） | 否 |
+| `cd ../zlwebserver && ./scripts/http_interop_matrix.sh` | 跨语言 HTTP/1.1/2/3 互操作矩阵（**手动专项**，非默认门禁；在 zlwebserver 仓执行） | 否（需 `go`/`cargo`/`node` 与 Python `h2`、`aioquic`） |
 
 ## 3. Zig 侧测试
 
@@ -72,7 +73,7 @@
 | 3 | **头文件声明符号 ⊆ 导出表**：从 `zlstack.h`+`zstack_abi.h` 提取全部 `zstack_*` 声明，与 `nm -D --defined-only libzlstack_sdk.so` 求差集，空集才过（杜绝"头文件承诺、库里没有"） |
 | 4 | Rust 两 crate `cargo test`（zlstack + zlstack-tokio） |
 | 5 | Go `go build + go vet`（binding、go_echo_server、gin_demo） |
-| 6 | Python ctypes 结构体尺寸断言（56/64/32）+ 加载实例化 + `is_initialized()==False` |
+| 6 | Python ctypes 结构体尺寸断言（56/64/32）+ 加载实例化 + `is_initialized()==False` + `echo_helpers` 离线回归（`tests/test_python_echo_helpers.py`） |
 | 7 | Node.js `node --check` + 静态契约断言（`listener_id_lo32`、`EVENT_RESET=8`、禁 `reserved_0` 回潮）+（有 node_modules 时）加载级 smoke |
 | 8 | Envoy filter CMake 构建 + 单元测试 |
 | 9 | 混合版本兼容矩阵：新 SDK ↔ 旧/畸形 daemon 的注册回放（`../zlstack-abi/tests/registration_compat.py`） |

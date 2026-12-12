@@ -25,7 +25,7 @@ SDK 负责把应用的调用翻译成 IPC/SHM 协议。
 | 5 语言绑定 + Envoy Filter | C/Rust/Go/Python/Node.js 全覆盖，RAII/Finalizer/ctypes/koffi 各语言惯用法 | [05 绑定生态](05-bindings-ecosystem.md) |
 | 9 道 Fail-Closed CI 门禁 | 符号面完整性 + 多语言构建/契约断言 + Envoy CMake（`scripts/ci_gate.sh`，另有 `.github/workflows/ci.yml`） | [06 构建与 CI](06-build-and-testing.md) |
 | Socket 统计快照 | `zstack_get_socket_stats` 填充 `zstack_socket_stats_t`（首字段 `struct_size` 供版本协商） | [03 §4.7](03-api-reference.md) |
-| HTTP 跨语言互操作测试 | `tests/http_interop/`：同一 HTTP 用例在各语言绑定间交叉验证 ABI 行为一致 | [06 构建与测试](06-build-and-testing.md) |
+| HTTP 跨语言互操作测试 | `tests/http_interop/`：同一 HTTP 用例在各语言绑定间交叉验证 HTTP/1.1/2/3 行为一致（手动矩阵，非默认 CI） | [06 构建与测试](06-build-and-testing.md) |
 | 背压保留前缀 | 各语言绑定 `sendWithProgress`：遇背压保留已提交前缀并返回 `bytesWritten` | [04 §6](04-zerocopy-lease.md) |
 | 非特权容器化部署 | 仅挂载 UDS + 大页，无需 `--privileged` 或 `CAP_NET_ADMIN` | [08 部署与运维](08-deployment-operations.md) |
 | POSIX socket/epoll 迁移 | 调用对照表 + 事件循环改写模板 + 10 条语义差异清单 | [12 POSIX 迁移](12-posix-migration.md) |

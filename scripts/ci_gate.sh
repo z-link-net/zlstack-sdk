@@ -74,7 +74,7 @@ echo "========================================================================"
 echo "[+] PASSED: Go bindings and examples compiled."
 
 echo "========================================================================"
-echo ">>> [GATE 6/9] Python 绑定 ABI 尺寸与动态加载验证"
+echo ">>> [GATE 6/9] Python 绑定 ABI 尺寸、动态加载与 echo_helpers 回归验证"
 echo "========================================================================"
 python3 -c "
 import sys, os
@@ -88,7 +88,10 @@ assert zlstack.EVENT_ERROR == 5 and zlstack.EVENT_RESET == 8
 client = zlstack.Zlstack()
 assert client.is_initialized() == False
 "
-echo "[+] PASSED: Python bindings ABI verified."
+# echo_helpers 是 Python 示例 echo_server.py 的收发/解析辅助；离线单测覆盖
+# 背压前缀写、请求解析与错误映射，避免该模块长期无回归保护。
+PYTHONPATH="${PROJECT_ROOT}" python3 tests/test_python_echo_helpers.py
+echo "[+] PASSED: Python bindings ABI and echo_helpers verified."
 
 echo "========================================================================"
 echo ">>> [GATE 7/9] Node.js 绑定语法与事件契约验证"
