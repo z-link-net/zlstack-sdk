@@ -1,0 +1,29 @@
+.workdata
+.zig-*
+zig-*
+CLAUDE.md
+.claude
+plans
+.vscode
+.kilo*
+.DS_Store
+
+# Build artifacts
+filters/envoy/build/
+bindings/rust/target/
+bindings/rust/crates/*/target/
+bindings/nodejs/node_modules/
+*.o
+*.a
+*.so
+__pycache__/
+*.pyc
+
+# Go 示例编译产物（源码在 bindings/go/examples/）
+bindings/go/bin/
+
+# 本地 Gin 示例二进制
+bindings/go/examples/gin_demo/gin_demo_bin
+
+# HTTP interop Rust example build output
+tests/http_interop/rust_http/target/

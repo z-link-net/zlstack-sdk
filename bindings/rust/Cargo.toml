@@ -1,0 +1,17 @@
+[package]
+name = "zlstack"
+version = "0.1.0"
+edition = "2021"
+authors = ["Antigravity Engineering"]
+description = "Native zero-copy Rust SDK and safe bindings for zlstack-sdk"
+
+[dependencies]
+libc = "0.2"
+
+[[example]]
+name = "rust_echo_server"
+path = "examples/rust_echo_server.rs"
+
+[[example]]
+name = "tcp_client"
+path = "examples/tcp_client.rs"

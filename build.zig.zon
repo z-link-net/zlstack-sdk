@@ -1,0 +1,20 @@
+.{
+    .name = .zlstack_sdk,
+    .version = "0.2.0",
+    .fingerprint = 0xe8e9c687cdcd623,
+    .dependencies = .{
+        .zlstack_abi = .{
+            .path = "../zlstack-abi",
+        },
+        .zlcore = .{
+            .path = "../zlcore",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "include",
+        "tests",
+    },
+}

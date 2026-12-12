@@ -1,0 +1,9 @@
+{
+  "udp_port": 9000,
+  "workers": 1,
+  "tls": {
+    "enabled": false,
+    "cert_file": "../zlwebserver/certs/server.crt",
+    "key_file": "../zlwebserver/certs/server.key"
+  }
+}

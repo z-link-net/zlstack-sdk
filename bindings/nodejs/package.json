@@ -1,0 +1,9 @@
+{
+  "name": "zlstack",
+  "version": "0.1.0",
+  "description": "Node.js bindings for zlstack-sdk",
+  "main": "zlstack.js",
+  "dependencies": {
+    "koffi": "^2.9.0"
+  }
+}
