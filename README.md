@@ -1,13 +1,15 @@
 # ZLStack SDK
 
 > 状态：CURRENT（2026-12-11 源码核查）。`src/` 20 个 `.zig`、3,595 行；顶层测试 40 项命名
-> + 1 项匿名（静态声明数）；C ABI 导出 60 个 `zstack_*`（源码实测）；Wiki 16 页。
+>
+> - 1 项匿名（静态声明数）；C ABI 导出 60 个 `zstack_*`（源码实测）；Wiki 16 页。
 
 📚 完整文档索引见 **[docs/INDEX.md](docs/INDEX.md)**（Repo Wiki：Home 首页 / 架构 / API 参考 / 零拷贝租约 / 绑定生态 / 构建与 CI / 运行时环境 / 部署运维 / 排错指南 / 源码导读 / POSIX 迁移 / 术语表与 FAQ / 版本演进 / Envoy Filter）
 
 **zlstack 用户态网络栈的多语言 SDK** — 包含原生 client 实现（UDS/SHM 连接 zlstackd）与跨语言绑定。
 
 zlstack-sdk 提供两个角色：
+
 - **client provider（现状主路径）**：`src/` 下的实现模块共同导出 60 个 `zstack_*` v1 ABI 符号，经 zlcore 通过 UDS 控制面 + HugePage SHM 数据面与 zlstackd daemon 协作，编译为 `libzlstack_sdk.so`；
 - **声明层（历史形态保留）**：`lifecycle/poll/buffer/config_set/zerocopy/poller` 等模块为 `extern fn` 声明，供内嵌 provider（链接 `libzlstack`）场景复用。
 
@@ -77,9 +79,12 @@ bash scripts/ci_gate.sh        # 9 道门禁（符号面/多语言绑定/Envoy�
 ```
 
 CI 已配置 [.github/workflows/ci.yml](.github/workflows/ci.yml)；HTTP/1.1、HTTP/2、HTTP/3 的
-跨语言互操作用例位于 [tests/http_interop/](tests/http_interop/)。
+跨语言互操作为**手动专项矩阵**（不在默认 CI 路径），用例位于 [tests/http_interop/](tests/http_interop/)，
+运行方式与依赖（`go` / `cargo` / `node` / Python `h2`、`aioquic`）见
+[tests/http_interop/README.md](tests/http_interop/README.md)。
 
 产物：
+
 - `zig-out/lib/libzlstack_sdk.so`
 - `zig-out/include/zlstack.h`
 - `zig-out/include/zstack_abi.h`
@@ -122,13 +127,13 @@ zstack_engine_destroy();
 
 ## 多语言绑定与示范生态
 
-| 语言 | 绑定实现 | 示范应用 (Examples) | 说明 |
-|------|----------|-------------------|------|
-| **C** | `include/zlstack.h` | `echo_server.c`<br>`udp_echo_server.c`<br>`tcp_server.c` | 原生 C-ABI、Poller 事件分发、HugePage 零拷贝收发、UDP 原生环（提供 Makefile） |
-| **Rust** | `bindings/rust/src/lib.rs` | `rust_echo_server`<br>`tokio_echo_server`<br>`udp_echo_server` | Safe RAII Buffer/Lease + `crates/zlstack-tokio`（Tokio 驱动，示例覆盖 HTTP/2 + TLS 1.3） |
-| **Go** | `bindings/go/zlstack.go` | `go_echo_server`<br>`udp_echo_server`<br>`gin_demo` | Cgo 封装 + `zlstacknet` 标准网络包（实现 `net.Listener`/`net.Conn`，示例覆盖 HTTP/2 与 HTTPS） |
-| **Python** | `bindings/python/zlstack.py` | `echo_server.py`<br>`udp_echo_server.py` | `ctypes` 原生绑定、2048 字节自动分段切片保护、Poller 异步事件循环 |
-| **Node.js** | `bindings/nodejs/zlstack.js` | `echo_server.js`<br>`udp_echo_server.js` | 现代 `koffi` FFI 封装、单线程协作式 `setImmediate` 事件循环、优雅关闭 |
+| 语言        | 绑定实现                     | 示范应用 (Examples)                                            | 说明                                                                                           |
+| ----------- | ---------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **C**       | `include/zlstack.h`          | `echo_server.c`<br>`udp_echo_server.c`<br>`tcp_server.c`       | 原生 C-ABI、Poller 事件分发、HugePage 零拷贝收发、UDP 原生环（提供 Makefile）                  |
+| **Rust**    | `bindings/rust/src/lib.rs`   | `rust_echo_server`<br>`tokio_echo_server`<br>`udp_echo_server` | Safe RAII Buffer/Lease + `crates/zlstack-tokio`（Tokio 驱动，示例覆盖 HTTP/2 + TLS 1.3）       |
+| **Go**      | `bindings/go/zlstack.go`     | `go_echo_server`<br>`udp_echo_server`<br>`gin_demo`            | Cgo 封装 + `zlstacknet` 标准网络包（实现 `net.Listener`/`net.Conn`，示例覆盖 HTTP/2 与 HTTPS） |
+| **Python**  | `bindings/python/zlstack.py` | `echo_server.py`<br>`udp_echo_server.py`                       | `ctypes` 原生绑定、2048 字节自动分段切片保护、Poller 异步事件循环                              |
+| **Node.js** | `bindings/nodejs/zlstack.js` | `echo_server.js`<br>`udp_echo_server.js`                       | 现代 `koffi` FFI 封装、单线程协作式 `setImmediate` 事件循环、优雅关闭                          |
 
 所有绑定统一包裹 v1 ABI 的 `zstack_*` 导出（由 `src/` 下多个实现模块共同提供），事件类型空间 1-8（RESET=8 独立于 ERROR=5）。各绑定提供 `sendWithProgress`：遇背压时保留已提交前缀并返回 `bytesWritten`，由调用方续发剩余部分。完整运行指引请参阅各目录下的 README 及 [bindings/README.md](bindings/README.md)。
 
@@ -138,10 +143,12 @@ zstack_engine_destroy();
 👉 **[第三方语言与外部项目接入指南（docs/INTEGRATION_GUIDE.md）](docs/INTEGRATION_GUIDE.md)**
 
 ### 接入设计原则
+
 调用方通过适配层替换监听/连接入口，原有语言生态的标准库服务可直接复用；
 适配层只做接口映射与分片保护，不改变业务代码的调用语义。
 
 ### 1. Go 语言快速接入
+
 通过 `zlstacknet` 替换标准库 `net.Listen`，即可无缝让标准库 `http.Server`、Gin、Echo 或 gRPC 跑在 AF_XDP 用户态网络栈上：
 
 ```go
@@ -165,6 +172,7 @@ func main() {
 ```
 
 ### 2. Rust 语言快速接入
+
 通过 `zlstack-tokio` 暴露标准的 `AsyncRead` 与 `AsyncWrite`，可直接对接 Axum、Hyper、Tonic (gRPC) 或纯 Tokio 服务：
 
 ```rust
@@ -188,7 +196,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 ### 3. 生产环境接入模式
+
 业务进程以**非特权普通用户（Unprivileged）**身份运行，无需 root 权限或操作 eBPF。只需在宿主机常驻 `zlstackd` 服务，业务容器挂载 UDS 与大页共享内存：
+
 ```bash
 docker run -d \
   -v /var/run/zlstack.sock:/var/run/zlstack.sock \
@@ -200,31 +210,32 @@ docker run -d \
 
 除 `client.zig`（实现体）外，下列模块为 `extern fn` 声明，内嵌模式下链接时由 `libzlstack` 提供实现：
 
-| 模块 | 函数数 | 说明 |
-|------|--------|------|
-| lifecycle | 8 | create, destroy, state, shutdown |
-| poll | 6 | poll_one, poll, poll_on, poll_batch, drive_once, drive_until_event |
-| buffer | 5 | release, release_batch, pool_size, pool_available, capacity |
-| config_set | 7 | log_level, logger, cpu_affinity, numa_node, max_connections, close_timeout, poll_timeout |
-| zerocopy | 5 | recv_zerocopy, alloc_tx_buf, send_commit, release_slice(_batch) |
-| poller | 5 | poller_create/add/mod/del/destroy |
-| types | — | 类型重导出（来自 zlstack-abi）+ SDK 扩展类型 |
+| 模块       | 函数数 | 说明                                                                                     |
+| ---------- | ------ | ---------------------------------------------------------------------------------------- |
+| lifecycle  | 8      | create, destroy, state, shutdown                                                         |
+| poll       | 6      | poll_one, poll, poll_on, poll_batch, drive_once, drive_until_event                       |
+| buffer     | 5      | release, release_batch, pool_size, pool_available, capacity                              |
+| config_set | 7      | log_level, logger, cpu_affinity, numa_node, max_connections, close_timeout, poll_timeout |
+| zerocopy   | 5      | recv_zerocopy, alloc_tx_buf, send_commit, release_slice(\_batch)                         |
+| poller     | 5      | poller_create/add/mod/del/destroy                                                        |
+| types      | —      | 类型重导出（来自 zlstack-abi）+ SDK 扩展类型                                             |
 
 ## 扩展类型
 
 SDK 额外定义了以下类型（不在 zlstack-abi 中）：
 
-| 类型 | 说明 |
-|------|------|
-| `zlstack_conn_info_t` | 连接信息（本地/远程 IP:端口、字节数） |
-| `zlstack_send_request_t` | 批量发送请求 |
-| `zlstack_stats_t` | 全局统计（连接数、字节数、包数） |
-| `zlstack_listener_debug_t` | 监听器调试状态 |
-| `zlstack_af_xdp_debug_t` | AF_XDP 调试状态 |
+| 类型                       | 说明                                  |
+| -------------------------- | ------------------------------------- |
+| `zlstack_conn_info_t`      | 连接信息（本地/远程 IP:端口、字节数） |
+| `zlstack_send_request_t`   | 批量发送请求                          |
+| `zlstack_stats_t`          | 全局统计（连接数、字节数、包数）      |
+| `zlstack_listener_debug_t` | 监听器调试状态                        |
+| `zlstack_af_xdp_debug_t`   | AF_XDP 调试状态                       |
 
 ## 漂移检测
 
 编译期自动验证 Zig 和 C 类型布局一致：
+
 - `@sizeOf` / `@offsetOf` 断言（Zig 端）
 - `static_assert` + `__builtin_offsetof`（C 端）
 - 错误码值、事件类型值一致性检查
@@ -235,3 +246,7 @@ SDK 额外定义了以下类型（不在 zlstack-abi 中）：
 - [zlstack](../zlstack/) — 用户态网络栈运行时（实现提供者）
 - [zlcore](../zlcore/) — 通用运行时基座
 - [zlwebserver](../zlwebserver/) — HTTP 服务器
+
+## 许可证
+
+Apache License 2.0
