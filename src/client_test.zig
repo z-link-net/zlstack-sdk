@@ -27,6 +27,20 @@ test "dns: terminal results remain readable and report required capacity" {
     try std.testing.expectEqual(@as(u32, 1), status);
 }
 
+test "dns: poll clamps corrupted result count to address array capacity" {
+    var resolver: client.sock.dns_client.Resolver = .{ .query = .{}, .socket = undefined, .local_port = 0 };
+    resolver.query.state = .succeeded;
+    resolver.query.result.count = resolver.query.result.addresses.len + 5;
+    const handle: *anyopaque = @ptrCast(&resolver);
+    var count: usize = 0;
+    var status: u32 = 0;
+    var addresses: [8][4]u8 = undefined;
+    const rc = client.zstack_dns_resolve_poll(handle, &addresses, addresses.len, &count, &status);
+    try std.testing.expectEqual(@as(i32, 0), rc);
+    try std.testing.expectEqual(resolver.query.result.addresses.len, count);
+    try std.testing.expectEqual(@as(u32, 1), status);
+}
+
 test "dns: AAAA terminal results remain readable and report required capacity" {
     var resolver: client.sock.dns_client.Resolver = .{ .query = .{}, .socket = undefined, .local_port = 0 };
     resolver.query.qtype = .aaaa;

@@ -59,9 +59,10 @@ pub export fn zstack_dns_resolve_poll(query: ?*anyopaque, addresses: ?[*][4]u8, 
         .failed => 7,
         .cancelled => 8,
     };
-    count.* = resolver.query.result.count;
-    if (capacity < count.*) return @intFromEnum(zabi.Error.BUFFER_TOO_SMALL);
-    if (count.* != 0) @memcpy(addresses.?[0..count.*], resolver.query.result.addresses[0..count.*]);
+    const result_count = @min(resolver.query.result.count, resolver.query.result.addresses.len);
+    count.* = result_count;
+    if (capacity < result_count) return @intFromEnum(zabi.Error.BUFFER_TOO_SMALL);
+    if (result_count != 0) @memcpy(addresses.?[0..result_count], resolver.query.result.addresses[0..result_count]);
     return 0;
 }
 
@@ -114,9 +115,10 @@ pub export fn zstack_dns_resolve_aaaa_poll(query: ?*anyopaque, addresses: ?[*][1
         .failed => 7,
         .cancelled => 8,
     };
-    count.* = resolver.query.result6.count;
-    if (capacity < count.*) return @intFromEnum(zabi.Error.BUFFER_TOO_SMALL);
-    if (count.* != 0) @memcpy(addresses.?[0..count.*], resolver.query.result6.addresses[0..count.*]);
+    const result_count = @min(resolver.query.result6.count, resolver.query.result6.addresses.len);
+    count.* = result_count;
+    if (capacity < result_count) return @intFromEnum(zabi.Error.BUFFER_TOO_SMALL);
+    if (result_count != 0) @memcpy(addresses.?[0..result_count], resolver.query.result6.addresses[0..result_count]);
     return 0;
 }
 
