@@ -177,7 +177,6 @@ pub fn registerLeaseBorrow(slot_index: u32, conn_id: u64, state: zabi.lease.Leas
     }
 }
 
-
 // ============================================================================
 // 配置意图记录（client 模式：亲和性/连接上限等实际生效权在 daemon，
 // SDK 保存调用意图供查询与后续控制面下发；不再是静默丢弃的 no-op）
@@ -770,4 +769,5 @@ pub export fn zstack_set_poll_timeout(t: i32) callconv(.c) u32 {
 
 test {
     _ = @import("client_test.zig");
+    _ = @import("client_test_ext.zig");
 }
