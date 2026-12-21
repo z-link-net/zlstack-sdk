@@ -108,7 +108,7 @@ pub const SocketLifecycleOps = struct {
         sock.initRuntime() catch |err| {
             if (err == error.IpcSessionClosed) return error.BrokenPipe;
             if (err == error.IpcSessionLost) return error.ConnectionResetByPeer;
-            if (err == error.UnsupportedUdpOwnershipProtocol or err == error.LayoutMismatch) {
+            if (err == error.LayoutMismatch) {
                 emitLog(1, "zlstack-sdk: incompatible daemon registration: {s}", .{@errorName(err)});
             }
             return err;
