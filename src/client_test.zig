@@ -27,6 +27,20 @@ test "dns: terminal results remain readable and report required capacity" {
     try std.testing.expectEqual(@as(u32, 1), status);
 }
 
+test "dns: poll clamps corrupted result count to address array capacity" {
+    var resolver: client.sock.dns_client.Resolver = .{ .query = .{}, .socket = undefined, .local_port = 0 };
+    resolver.query.state = .succeeded;
+    resolver.query.result.count = resolver.query.result.addresses.len + 5;
+    const handle: *anyopaque = @ptrCast(&resolver);
+    var count: usize = 0;
+    var status: u32 = 0;
+    var addresses: [8][4]u8 = undefined;
+    const rc = client.zstack_dns_resolve_poll(handle, &addresses, addresses.len, &count, &status);
+    try std.testing.expectEqual(@as(i32, 0), rc);
+    try std.testing.expectEqual(resolver.query.result.addresses.len, count);
+    try std.testing.expectEqual(@as(u32, 1), status);
+}
+
 test "dns: AAAA terminal results remain readable and report required capacity" {
     var resolver: client.sock.dns_client.Resolver = .{ .query = .{}, .socket = undefined, .local_port = 0 };
     resolver.query.qtype = .aaaa;
@@ -1194,43 +1208,4 @@ test "client: destroying a Poller wakes retained waiters and invalidates its tok
     const replacement = client.zstack_poller_create() orelse return error.TestUnexpectedResult;
     defer client.zstack_poller_destroy(replacement);
     try testing.expect(handle != replacement);
-}
-
-test "config: daemon-owned setters are not silently accepted" {
-    try std.testing.expectEqual(zabi.contract.config.not_supported, client.zstack_set_max_connections(1024));
-    try std.testing.expectEqual(zabi.contract.config.not_supported, client.zstack_set_close_timeout(1234));
-    try std.testing.expectEqual(@as(c_int, -5), client.zstack_set_numa_node(0));
-}
-
-test "config: log level, logger, and poll timeout are SDK-local" {
-    const Counter = struct {
-        var calls: u32 = 0;
-        pub fn cb(_: u32, _: ?[*:0]const u8, user_data: ?*anyopaque) callconv(.c) void {
-            const ptr: *u32 = @ptrCast(@alignCast(user_data.?));
-            ptr.* += 1;
-        }
-    };
-    var calls: u32 = 0;
-    try std.testing.expectEqual(@as(c_int, 0), client.zstack_set_logger(Counter.cb, &calls));
-    try std.testing.expectEqual(@as(c_int, 0), client.zstack_set_log_level(2));
-    try std.testing.expect(calls >= 1);
-    try std.testing.expectEqual(@as(c_int, -4), client.zstack_set_log_level(9));
-    try std.testing.expectEqual(@as(c_int, 0), client.zstack_set_logger(null, null));
-
-    const old = client.zstack_set_poll_timeout(25);
-    _ = old;
-    try std.testing.expectEqual(@as(u32, 25), client.zstack_set_poll_timeout(-1));
-    _ = client.zstack_set_log_level(2);
-}
-
-test "stats: socket stats snapshot reports accept layers and partial writes" {
-    var stats: types.zstack_socket_stats_t = undefined;
-    try std.testing.expectEqual(@as(c_int, 0), client.zstack_get_socket_stats(&stats));
-    try std.testing.expectEqual(@as(u32, @sizeOf(types.zstack_socket_stats_t)), stats.struct_size);
-    try std.testing.expectEqual(@as(u32, 1), stats.version);
-    _ = stats.tx_partial_writes;
-    _ = stats.accept_from_control_ring;
-    _ = stats.accept_from_shm_ring;
-    _ = stats.accept_from_uds;
-    try std.testing.expectEqual(@as(c_int, -4), client.zstack_get_socket_stats(null));
 }

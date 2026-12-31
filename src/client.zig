@@ -108,7 +108,7 @@ pub const SocketLifecycleOps = struct {
         sock.initRuntime() catch |err| {
             if (err == error.IpcSessionClosed) return error.BrokenPipe;
             if (err == error.IpcSessionLost) return error.ConnectionResetByPeer;
-            if (err == error.UnsupportedUdpOwnershipProtocol or err == error.LayoutMismatch) {
+            if (err == error.LayoutMismatch) {
                 emitLog(1, "zlstack-sdk: incompatible daemon registration: {s}", .{@errorName(err)});
             }
             return err;
@@ -176,7 +176,6 @@ pub fn registerLeaseBorrow(slot_index: u32, conn_id: u64, state: zabi.lease.Leas
         return null;
     }
 }
-
 
 // ============================================================================
 // 配置意图记录（client 模式：亲和性/连接上限等实际生效权在 daemon，
@@ -770,4 +769,5 @@ pub export fn zstack_set_poll_timeout(t: i32) callconv(.c) u32 {
 
 test {
     _ = @import("client_test.zig");
+    _ = @import("client_test_ext.zig");
 }
