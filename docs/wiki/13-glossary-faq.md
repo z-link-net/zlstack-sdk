@@ -13,10 +13,10 @@
 | **UDS** | Unix Domain Socket。控制面 IPC 路径，默认 `/var/run/zlstack.sock`，生产 systemd 单元为 `/run/zlstack/zlstack.sock`。 | [07 §1](07-runtime-environment.md) |
 | **SHM** | Shared Memory（大页共享内存）。数据面缓冲池，槽位固定容量（典型 2048B），RX/TX 无锁环形队列。 | [04 §1](04-zerocopy-lease.md) |
 | **UMEM** | AF_XDP 使用的用户态内存区域，在 SDK 语境下与 SHM 缓冲池同义。 | [04 §1](04-zerocopy-lease.md) |
-| **lease_id** | 零拷贝租约标识符。位布局 `generation(15b) | worker(1b) | slot_index`，每次槽位复用 generation 自增。 | [04 §4](04-zerocopy-lease.md) |
+| **lease_id** | 零拷贝租约标识符。位布局 `generation(15b) \| worker(1b) \| slot_index`，每次槽位复用 generation 自增。 | [04 §4](04-zerocopy-lease.md) |
 | **LeaseTracker** | SDK 进程内租约登记表（`g_leases`），守护双归还/伪造/旧代归还/跨连接冒用。 | [04 §4](04-zerocopy-lease.md) |
 | **poller** | 多路复用实例（`zstack_poller_create` 产出），全局上限 64，登记表用于 UDP 兴趣补发和句柄校验。 | [02 §3.2](02-architecture.md) |
-| **handle（句柄）** | 8 字节 `u64`，编码 `shard(16b) | type(1b) | index(47b)`。**不是文件描述符**，不能传给 `epoll_ctl/fcntl/close`。 | [12 §1](12-posix-migration.md) |
+| **handle（句柄）** | 8 字节 `u64`，编码 `shard(16b) \| type(1b) \| index(47b)`。**不是文件描述符**，不能传给 `epoll_ctl/fcntl/close`。 | [12 §1](12-posix-migration.md) |
 | **listener_id_lo32** | `zlstack_event_t` offset 4 的字段，`ACCEPT_READY` 交付新连接时携带 listener 低 32 位；空通知与其余事件为 0。 | [03 §2.2](03-api-reference.md) |
 | **WOULD_BLOCK** | 错误码 -1。表示操作会阻塞，调用方需注册事件后重试。**是返回值不是异常**。 | [03 §3](03-api-reference.md) |
 | **BACKEND_UNAVAILABLE** | 错误码 -6。重复 `engine_create` 或 daemon 不可达时返回。 | [09 §1.1](09-troubleshooting.md) |

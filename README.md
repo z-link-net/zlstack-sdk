@@ -1,8 +1,7 @@
 # ZLStack SDK
 
-> 状态：CURRENT（2026-12-11 源码核查）。`src/` 20 个 `.zig`、3,595 行；顶层测试 40 项命名
->
-> - 1 项匿名（静态声明数）；C ABI 导出 60 个 `zstack_*`（源码实测）；Wiki 16 页。
+> 状态：CURRENT（2026-12-21 源码核查）。`src/` 21 个 `.zig`、3,615 行；顶层测试 41 项命名 + 1 项匿名
+>（静态声明数）；C ABI 导出 60 个 `zstack_*`（`include/zlstack.h` 59 项 `zstack_*`/`zl_*` 原型 + 元数据入口）；Wiki 16 页。
 
 📚 完整文档索引见 **[docs/INDEX.md](docs/INDEX.md)**（Repo Wiki：Home 首页 / 架构 / API 参考 / 零拷贝租约 / 绑定生态 / 构建与 CI / 运行时环境 / 部署运维 / 排错指南 / 源码导读 / POSIX 迁移 / 术语表与 FAQ / 版本演进 / Envoy Filter）
 

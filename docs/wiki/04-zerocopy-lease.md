@@ -2,7 +2,7 @@
 
 > 返回 [Wiki 总索引](../INDEX.md)
 >
-> 状态：CURRENT（2026-12-11 源码核查）。本文所述回收路径位于 `src/client.zig`、
+> 状态：CURRENT（2026-12-21 源码核查）。本文所述回收路径位于 `src/client.zig`、
 > `src/zerocopy.zig` 与各语言绑定；测试未在本次核查中运行。
 
 ## 1. 数据面底座：HugePage SHM
