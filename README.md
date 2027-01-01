@@ -148,7 +148,7 @@ zstack_engine_destroy();
 
 ### 1. Go 语言快速接入
 
-通过 `zlstacknet` 替换标准库 `net.Listen`，即可无缝让标准库 `http.Server`、Gin、Echo 或 gRPC 跑在 AF_XDP 用户态网络栈上：
+通过 `zlstacknet` 替换标准库 `net.Listen`，可让标准库 `http.Server`、Gin、Echo 或 gRPC 运行在 AF_XDP 用户态网络栈上（兼容性需按框架与版本验证）：
 
 ```go
 package main
@@ -159,7 +159,7 @@ import (
 )
 
 func main() {
-    // 仅需一行替换：将 net.Listen 替换为 zlstacknet.Listen
+    // 将 net.Listen 替换为 zlstacknet.Listen
     ln, err := zlstacknet.Listen("tcp", ":8443")
     if err != nil { panic(err) }
     defer ln.Close()

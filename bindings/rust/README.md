@@ -6,9 +6,9 @@
 
 ## 核心特性
 
-- **RAII 租约安全抽象 (`zlstack`)**：零拷贝切片 `RxBuffer` / `TxBuffer` 在超出作用域时自动归还底层 HugePage SHM，杜绝槽位泄漏。
+- **RAII 租约安全抽象 (`zlstack`)**：零拷贝切片 `RxBuffer` / `TxBuffer` 在超出作用域时自动归还底层 HugePage SHM，降低槽位泄漏风险（泄漏防护由测试覆盖）。
 - **Tokio 异步驱动 (`zlstack-tokio`)**：提供标准 `TcpListener` 与 `TcpStream`（实现 `tokio::io::AsyncRead` 与 `AsyncWrite`），用于接入 Rust Tokio 异步生态。
-- **无缝对接 Hyper / Axum / Tonic**：支持直接挂载 Hyper `auto` 引擎，实测 HTTP/1.1 TLS 达 **14,479 QPS**，HTTP/2 + TLS 达 **12,201 QPS**。
+- **对接 Hyper / Axum / Tonic**：支持挂载 Hyper `auto` 引擎；本机/历史基准测得 HTTP/1.1 TLS 14,479 QPS、HTTP/2 + TLS 12,201 QPS（数据随环境变化，口径见 SDK 基准文档）。
 - **UDP 原生支持**：`ZlstackEngine::udp_bind`、`udp_sendto`、`udp_recvfrom`。
 
 ---
