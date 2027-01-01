@@ -2,7 +2,7 @@
 
 > 返回 [Wiki 总索引](../INDEX.md)
 >
-> 状态：CURRENT（2026-12-11 源码核查）。本文所述回收路径位于 `src/client.zig`、
+> 状态：CURRENT（2026-12-21 源码核查）。本文所述回收路径位于 `src/client.zig`、
 > `src/zerocopy.zig` 与各语言绑定；测试未在本次核查中运行。
 
 ## 1. 数据面底座：HugePage SHM
@@ -56,7 +56,7 @@ if (rc != ZLSTACK_SUCCESS) zstack_buf_release_slice(&tb);
 | **旧代迟到归还（ABA）** | generation 与当前槽位代次不匹配 | 同上，避免踩重已复用槽位 |
 | **跨连接提交** | `commitTxFor` 校验连接归属和 TX 类型 | `ZLSTACK_ERROR_INVALID` |
 | **双提交** | 同上（租约已被原子消费） | 同上 |
-| **超长伪造 capacity** | `send_commit` 以 `shm.g_buffer_size` 物理容量为**权威上限**（调用方自填 `b.capacity` 不作为唯一依据） | `ZLSTACK_ERROR_BUFFER_TOO_SMALL`，杜绝诱导 daemon 越界读相邻槽 |
+| **超长伪造 capacity** | `send_commit` 以 `shm.g_buffer_size` 物理容量为**权威上限**（调用方自填 `b.capacity` 不作为唯一依据） | `ZLSTACK_ERROR_BUFFER_TOO_SMALL`，避免诱导 daemon 越界读相邻槽 |
 
 ### 4.1 降级与可观测性
 
@@ -94,4 +94,4 @@ Node.js 绑定在 `bytesWritten === 0` 时返回 `CONN_RESET`，其余语言绑�
 - **借久必还**：租约登记表按槽位容量有限，长期持有 slice 会耗尽 free-stack，导致 RX 停摆（表现：`WOULD_BLOCK` 或收包停滞）；
 - **批归还**：热路径优先 `zstack_buf_release_slice_batch`，每项独立校验、末尾回报首个错误，摊薄锁与日志开销；
 - **拷贝 vs 零拷贝**：小载荷/低框架侵入场景用 `zstack_send/recv`（一次 memcpy）；大载荷高频路径用 alloc/commit 直写省一次拷贝，但必须管好租约；
-- **TX 通知合并**：`udp_sendto`/`send` 内部已 `flushPendingTxNotify` 批量唤醒，应用层无感知。
+- **TX 通知合并**：`udp_sendto`/`send` 内部已 `flushPendingTxNotify` 批量唤醒，应用层无需额外处理。

@@ -1,5 +1,7 @@
 # zlstack-sdk Repo Wiki 总索引
 
+> 架构图：[archify/zlstack-sdk-architecture.html](archify/zlstack-sdk-architecture.html)
+
 > **zlstack-sdk** — zlstack 用户态网络栈的多语言 SDK：client provider（`libzlstack_sdk.so`，经 UDS 控制面 + HugePage SHM 数据面连接 zlstackd）+ 5 语言绑定 + Envoy filter 扩展。
 >
 > 代码真相源：[src/client.zig](../src/client.zig)（全部 `zstack_*` 导出实现）；ABI 契约真相源：[zstack_abi.h](../../zlstack-abi/include/zstack_abi.h)。

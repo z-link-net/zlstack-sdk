@@ -70,7 +70,7 @@
 |------|------|
 | 1 | 架构边界：`src/` 禁止 `@import("zlink")`（应用/SDK 层不得绕过 ABI） |
 | 2 | `zig build` + `zig build test --summary all` |
-| 3 | **头文件声明符号 ⊆ 导出表**：从 `zlstack.h`+`zstack_abi.h` 提取全部 `zstack_*` 声明，与 `nm -D --defined-only libzlstack_sdk.so` 求差集，空集才过（杜绝"头文件承诺、库里没有"） |
+| 3 | **头文件声明符号 ⊆ 导出表**：从 `zlstack.h`+`zstack_abi.h` 提取全部 `zstack_*` 声明，与 `nm -D --defined-only libzlstack_sdk.so` 求差集，空集才过（避免"头文件承诺、库里没有"） |
 | 4 | Rust 两 crate `cargo test`（zlstack + zlstack-tokio） |
 | 5 | Go `go build + go vet`（binding、go_echo_server、gin_demo） |
 | 6 | Python ctypes 结构体尺寸断言（56/64/32）+ 加载实例化 + `is_initialized()==False` + `echo_helpers` 离线回归（`tests/test_python_echo_helpers.py`） |

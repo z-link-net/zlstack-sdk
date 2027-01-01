@@ -104,7 +104,7 @@ assert(sdk == ZLSTACK_SDK_VERSION);
 3. **Go/Rust/Node.js 绑定**：v0.2.0 一次性补齐了缺失 API，确认绑定的 `ci_gate.sh` GATE 4–7 全绿；
 4. **Python 绑定**：`is_initialized()` 已修复，不再误调 `is_running()`；
 5. **回调签名**：`zstack_set_logger` 的 msg 参数类型变更，若有自定义日志回调需同步调整 C 签名；
-6. **eventfd**：`wait_for_shutdown` 不再 1ms 忙轮询，CPU 空闲时占用显著降低（正面变更）。
+6. **eventfd**：`wait_for_shutdown` 不再 1ms 忙轮询，CPU 空闲时占用降低（正面变更）。
 
 ### ABI 兼容性保证
 
